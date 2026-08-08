@@ -1,5 +1,4 @@
 package ProyectoIntegradorCesde3.application.service;
 
-public class EnrollmentService {
-
+public interface EnrollmentService {
 }
