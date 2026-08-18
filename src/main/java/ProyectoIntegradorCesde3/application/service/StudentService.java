@@ -1,4 +1,20 @@
+
 package ProyectoIntegradorCesde3.application.service;
 
-public class StudentService {
+import ProyectoIntegradorCesde3.application.dto.StudentDTO;
+
+import java.util.List;
+
+public interface StudentService {
+
+    StudentDTO create(StudentDTO studentDTO);
+
+
+    StudentDTO findById(Long id);
+
+    List<StudentDTO> findAll();
+
+    StudentDTO update(Long id, StudentDTO studentDTO);
+
+    void delete(Long id);
 }
