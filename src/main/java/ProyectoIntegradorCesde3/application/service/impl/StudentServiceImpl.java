@@ -1,6 +1,5 @@
 package ProyectoIntegradorCesde3.application.service.impl;
 
-
 import ProyectoIntegradorCesde3.application.dto.StudentDTO;
 import ProyectoIntegradorCesde3.application.mapper.StudentMapper;
 import ProyectoIntegradorCesde3.application.service.StudentService;
@@ -14,7 +13,6 @@ import java.util.stream.Collectors;
 
 @Service
 public class StudentServiceImpl implements StudentService {
-
 
     private final StudentRepository studentRepository;
 
@@ -34,7 +32,6 @@ public class StudentServiceImpl implements StudentService {
         if (studentDTO.getEmail() == null || !studentDTO.getEmail().contains("@")) {
             throw new IllegalArgumentException("El correo electrónico no es válido");
         }
-
 
         Student student = StudentMapper.toEntity(studentDTO);
         Student savedStudent = studentRepository.save(student);
@@ -74,8 +71,30 @@ public class StudentServiceImpl implements StudentService {
 
         Student student = StudentMapper.toEntity(studentDTO);
         student.setId(id);
-        Student updatedStudent = studentRepository.update(student);
+        Student updatedStudent = studentRepository.save(student);
         return StudentMapper.toDTO(updatedStudent);
+    }
+
+    @Override
+    public StudentDTO patch(Long id, StudentDTO studentDTO) {
+        Student existingStudent = studentRepository.findById(id)
+                .orElseThrow(() -> new StudentNotFoundException(id));
+
+        if (studentDTO.getFirstName() != null && !studentDTO.getFirstName().trim().isEmpty()) {
+            existingStudent.setFirstName(studentDTO.getFirstName());
+        }
+        if (studentDTO.getLastName() != null && !studentDTO.getLastName().trim().isEmpty()) {
+            existingStudent.setLastName(studentDTO.getLastName());
+        }
+        if (studentDTO.getEmail() != null && studentDTO.getEmail().contains("@")) {
+            existingStudent.setEmail(studentDTO.getEmail());
+        }
+        if (studentDTO.getBirthDate() != null) {
+            existingStudent.setBirthDate(studentDTO.getBirthDate());
+        }
+
+        Student patchedStudent = studentRepository.save(existingStudent);
+        return StudentMapper.toDTO(patchedStudent);
     }
 
     @Override
@@ -86,4 +105,3 @@ public class StudentServiceImpl implements StudentService {
         studentRepository.deleteById(id);
     }
 }
-

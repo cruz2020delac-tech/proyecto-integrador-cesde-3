@@ -34,7 +34,7 @@ public class InMemoryEnrollmentRepository implements EnrollmentRepository {
     @Override
     public List<Enrollment> findByCourseId(Long courseId) {
         return enrollments.stream()
-                .filter(e -> e.getCourseId().equals(courseId))
+                .filter(e -> e.getCourse().equals(courseId))
                 .toList();
     }
 
@@ -56,13 +56,13 @@ public class InMemoryEnrollmentRepository implements EnrollmentRepository {
     @Override
     public boolean existsByStudentIdAndCourseId(Long studentId, Long courseId) {
         return enrollments.stream()
-                .anyMatch(e -> e.getStudentId().equals(studentId) && e.getCourseId().equals(courseId));
+                .anyMatch(e -> e.getStudent().getId().equals(studentId) && e.getCourse().equals(courseId));
     }
 
     @Override
     public long countByCourseId(Long courseId) {
         return enrollments.stream()
-                .filter(e -> e.getCourseId().equals(courseId))
+                .filter(e -> e.getCourse().equals(courseId))
                 .count();
     }
 }

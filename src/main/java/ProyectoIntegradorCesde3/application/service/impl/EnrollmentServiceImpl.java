@@ -51,6 +51,7 @@ public class EnrollmentServiceImpl implements EnrollmentService {
         }
 
 
+
         Enrollment enrollment = EnrollmentMapper.toEntity(dto);
         enrollment.setEnrollmentDate(LocalDate.now());
         enrollment.setStatus(EnrollmentStatus.ACTIVE);

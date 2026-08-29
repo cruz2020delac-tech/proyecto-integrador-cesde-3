@@ -1,10 +1,22 @@
 package ProyectoIntegradorCesde3.domain.model;
 
+import jakarta.persistence.*;
+
+@Entity
+@Table(name = "courses")
+
 public class Course {
+    @Id
+    @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
+     @Column
     private String code;
+     @Column
     private String name;
+     @Column
     private String description;
+
+     @Column(name = "max_capacity")
     private Integer maxCapacity;
 
     public Course(Long id, String code, String name, String description, Integer maxCapacity) {

@@ -1,13 +1,38 @@
 package ProyectoIntegradorCesde3.domain.model;
 
+import jakarta.persistence.*;
 import java.time.LocalDate;
 
+@Entity
+@Table(name = "enrollments")
 public class Enrollment {
+
+    @Id
+    @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
-    private Long studentId;
-    private Long courseId;
+
+    @ManyToOne
+    @JoinColumn(name = "student_id", nullable = false)
+    private Student student;
+    @ManyToOne
+    @JoinColumn(name = "course_id", nullable = false)
+    private Course course;
+
+
+    @Column(name = "enrollment_date")
     private LocalDate enrollmentDate;
+
+    @Enumerated(EnumType.STRING)
+    @Column(name = "status")
     private EnrollmentStatus status;
+
+    public Enrollment(Student student, Long id, Long courseId, LocalDate enrollmentDate, EnrollmentStatus status) {
+        this.student = student;
+        this.id = id;
+        this.course = course;
+        this.enrollmentDate = enrollmentDate;
+        this.status = status;
+    }
 
     public Long getId() {
         return id;
@@ -17,20 +42,20 @@ public class Enrollment {
         this.id = id;
     }
 
-    public Long getStudentId() {
-        return studentId;
+    public Student getStudent() {
+        return student;
     }
 
-    public void setStudentId(Long studentId) {
-        this.studentId = studentId;
+    public void setStudent(Student student) {
+        this.student = student;
     }
 
-    public Long getCourseId() {
-        return courseId;
+    public Course getCourse() {
+        return course;
     }
 
-    public void setCourseId(Long courseId) {
-        this.courseId = courseId;
+    public void setCourse(Course course) {
+        this.course = course;
     }
 
     public LocalDate getEnrollmentDate() {
@@ -48,14 +73,4 @@ public class Enrollment {
     public void setStatus(EnrollmentStatus status) {
         this.status = status;
     }
-
-    public Enrollment(Long id, Long studentId, Long courseId, LocalDate enrollmentDate, EnrollmentStatus status) {
-        this.id = id;
-        this.studentId = studentId;
-        this.courseId = courseId;
-        this.enrollmentDate = enrollmentDate;
-        this.status = status;
-
-    }
-
 }
