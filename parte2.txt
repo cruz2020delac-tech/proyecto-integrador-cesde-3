@@ -1,0 +1,1070 @@
+=== INICIO: C:\proyecto-integrador-cesde-3\src\main\java\ProyectoIntegradorCesde3\infrastructure\persistence\entity\CourseEntity.java ===
+package proyectointegradorcesde3.Infrastructure.persistence.entity;
+import jakarta.persistence.*;
+
+
+@Entity
+@Table(name = "courses")
+public class CourseEntity {
+
+    @Id
+    @GeneratedValue(strategy = GenerationType.IDENTITY)
+    @Column(name = "course_id")
+    private Long courseId;
+
+    @Column(name = "name")
+    private String name;
+
+    @Column(name = "description")
+    private String description;
+}
+=== FIN: C:\proyecto-integrador-cesde-3\src\main\java\ProyectoIntegradorCesde3\infrastructure\persistence\entity\CourseEntity.java ===
+
+
+=== INICIO: C:\proyecto-integrador-cesde-3\src\main\java\ProyectoIntegradorCesde3\infrastructure\persistence\entity\EnrollmentEntity.java ===
+package proyectointegradorcesde3.Infrastructure.persistence.entity;
+
+import proyectointegradorcesde3.domain.model.EnrollmentStatus;
+import jakarta.persistence.*;
+import org.springframework.data.annotation.Id;
+
+
+@Entity
+@Table(name = "enrollments")
+public class EnrollmentEntity {
+
+    @Id
+    @GeneratedValue(strategy = GenerationType.IDENTITY)
+    @Column(name = "enrollment_id")
+    private Long enrollmentId;
+
+    @Column(name = "student_id")
+    private Long studentId;
+
+    @Column(name = "course_id")
+    private Long courseId;
+
+    @Enumerated(EnumType.STRING)
+    @Column(name = "status")
+    private EnrollmentStatus status;
+
+}
+=== FIN: C:\proyecto-integrador-cesde-3\src\main\java\ProyectoIntegradorCesde3\infrastructure\persistence\entity\EnrollmentEntity.java ===
+
+
+=== INICIO: C:\proyecto-integrador-cesde-3\src\main\java\ProyectoIntegradorCesde3\infrastructure\persistence\entity\StudentEntity.java ===
+
+import jakarta.persistence.*;
+
+@Entity
+@Table(name = "students")
+public class StudentEntity {
+
+    @Id
+    @GeneratedValue(strategy = GenerationType.IDENTITY)
+    @Column(name = "student_id")
+    private Long studentId;
+
+    @Column(name = "first_name")
+    private String firstName;
+
+    @Column(name = "last_name")
+    private String lastName;
+
+    @Column(name = "code")
+    private String code;
+
+    @Column(name = "document_number")
+    private String documentNumber;
+
+    @Column(name = "birth_date")
+    private String birthDate;
+
+    @Column(name = "user_id")
+    private Long userId;
+
+}
+=== FIN: C:\proyecto-integrador-cesde-3\src\main\java\ProyectoIntegradorCesde3\infrastructure\persistence\entity\StudentEntity.java ===
+
+
+=== INICIO: C:\proyecto-integrador-cesde-3\src\main\java\ProyectoIntegradorCesde3\infrastructure\persistence\jpa\repository\impl\jpaStudentRepositoryService.java ===
+package proyectointegradorcesde3.Infrastructure.persistence.jpa.repository.impl;
+
+import proyectointegradorcesde3.Infrastructure.persistence.jpa.repository.jpaStudentRepository;
+import proyectointegradorcesde3.domain.model.Student;
+
+import proyectointegradorcesde3.domain.repositories.StudentRepository;
+import org.springframework.stereotype.Service;
+
+import java.util.List;
+import java.util.Optional;
+
+@Service
+public abstract class jpaStudentRepositoryService implements StudentRepository {
+
+    private final jpaStudentRepository studentRepository;
+
+    public jpaStudentRepositoryService(jpaStudentRepository studentRepository) {
+        this.studentRepository = studentRepository;
+    }
+
+    @Override
+    public List<Student> findAll() {
+        return studentRepository.findAll();
+    }
+
+    @Override
+    public Optional<Student> findById(Long id) {
+        return studentRepository.findById(id);
+    }
+
+    @Override
+    public Student save(Student student) {
+        return studentRepository.save(student);
+    }
+
+    @Override
+    public void deleteById(Long id) {
+        studentRepository.deleteById(id);
+    }
+}
+=== FIN: C:\proyecto-integrador-cesde-3\src\main\java\ProyectoIntegradorCesde3\infrastructure\persistence\jpa\repository\impl\jpaStudentRepositoryService.java ===
+
+
+=== INICIO: C:\proyecto-integrador-cesde-3\src\main\java\ProyectoIntegradorCesde3\infrastructure\persistence\jpa\repository\jpaStudentRepository.java ===
+package proyectointegradorcesde3.Infrastructure.persistence.jpa.repository;
+
+import proyectointegradorcesde3.domain.model.Student;
+import org.springframework.data.jpa.repository.JpaRepository;
+import org.springframework.stereotype.Repository;
+
+
+import java.util.Optional;
+
+@Repository
+public interface jpaStudentRepository extends JpaRepository<Student, Long> {
+    Optional<Student> findByEmail(String email);
+    boolean existsByEmail(String email);
+}
+=== FIN: C:\proyecto-integrador-cesde-3\src\main\java\ProyectoIntegradorCesde3\infrastructure\persistence\jpa\repository\jpaStudentRepository.java ===
+
+
+=== INICIO: C:\proyecto-integrador-cesde-3\src\main\java\ProyectoIntegradorCesde3\infrastructure\persistence\InMemoryCourseRepository.java ===
+
+package proyectointegradorcesde3.Infrastructure.persistence;
+
+import proyectointegradorcesde3.domain.model.Course;
+import proyectointegradorcesde3.domain.repositories.CourseRepository;
+import org.springframework.stereotype.Repository;
+
+import java.util.*;
+        import java.util.concurrent.atomic.AtomicLong;
+        @Repository
+
+public class InMemoryCourseRepository implements CourseRepository {
+
+    private final Map<Long, Course> database = new HashMap<>();
+    private final AtomicLong idSequence = new AtomicLong(1);
+
+    @Override
+    public Course save(Course course) {
+        if (course.getId() == null) {
+            course.setId(idSequence.getAndIncrement());
+        }
+        database.put(course.getId(), course);
+        return course;
+    }
+
+    @Override
+    public Optional<Course> findById(Long id) {
+        return Optional.ofNullable(database.get(id));
+    }
+
+    @Override
+    public List<Course> findAll() {
+        return new ArrayList<>(database.values());
+    }
+
+    @Override
+    public Course update(Course course) {
+        database.put(course.getId(), course);
+        return course;
+    }
+
+    @Override
+    public void deleteById(Long id) {
+        database.remove(id);
+    }
+
+    @Override
+    public boolean existsById(Long id) {
+        return database.containsKey(id);
+    }
+}
+=== FIN: C:\proyecto-integrador-cesde-3\src\main\java\ProyectoIntegradorCesde3\infrastructure\persistence\InMemoryCourseRepository.java ===
+
+
+=== INICIO: C:\proyecto-integrador-cesde-3\src\main\java\ProyectoIntegradorCesde3\infrastructure\persistence\InMemoryEnrollmentRepository.java ===
+package proyectointegradorcesde3.Infrastructure.persistence;
+
+import proyectointegradorcesde3.domain.model.Enrollment;
+import proyectointegradorcesde3.domain.repositories.EnrollmentRepository;
+import org.springframework.stereotype.Repository;
+
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Optional;
+@Repository
+
+public class InMemoryEnrollmentRepository implements EnrollmentRepository {
+
+    private final List<Enrollment> enrollments = new ArrayList<>();
+
+    @Override
+    public Enrollment save(Enrollment enrollment) {
+        enrollments.add(enrollment);
+        return enrollment;
+    }
+
+    @Override
+    public Optional<Enrollment> findById(Long id) {
+        return enrollments.stream()
+                .filter(e -> e.getId().equals(id))
+                .findFirst();
+    }
+
+    @Override
+    public List<Enrollment> findAll() {
+        return new ArrayList<>(enrollments);
+    }
+
+    @Override
+    public List<Enrollment> findByCourseId(Long courseId) {
+        return enrollments.stream()
+                .filter(e -> e.getCourse().equals(courseId))
+                .toList();
+    }
+
+    @Override
+    public Enrollment update(Enrollment enrollment) {
+        return enrollment;
+    }
+
+    @Override
+    public void deleteById(Long id) {
+        enrollments.removeIf(e -> e.getId().equals(id));
+    }
+
+    @Override
+    public boolean existsById(Long id) {
+        return enrollments.stream().anyMatch(e -> e.getId().equals(id));
+    }
+
+    @Override
+    public boolean existsByStudentIdAndCourseId(Long studentId, Long courseId) {
+        return enrollments.stream()
+                .anyMatch(e -> e.getStudent().getId().equals(studentId) && e.getCourse().equals(courseId));
+    }
+
+    @Override
+    public long countByCourseId(Long courseId) {
+        return enrollments.stream()
+                .filter(e -> e.getCourse().equals(courseId))
+                .count();
+    }
+}
+=== FIN: C:\proyecto-integrador-cesde-3\src\main\java\ProyectoIntegradorCesde3\infrastructure\persistence\InMemoryEnrollmentRepository.java ===
+
+
+=== INICIO: C:\proyecto-integrador-cesde-3\src\main\java\ProyectoIntegradorCesde3\infrastructure\persistence\InMemoryStudentRepository.java ===
+
+package proyectointegradorcesde3.Infrastructure.persistence;
+
+import proyectointegradorcesde3.domain.model.Student;
+import proyectointegradorcesde3.domain.repositories.StudentRepository;
+import org.springframework.stereotype.Repository;
+
+import java.util.*;
+        import java.util.concurrent.atomic.AtomicLong;
+        @Repository
+
+public class InMemoryStudentRepository implements StudentRepository {
+
+    private final Map<Long, Student> database = new HashMap<>();
+    private final AtomicLong idSequence = new AtomicLong(1);
+
+    @Override
+    public Student save(Student student) {
+        if (student.getId() == null) {
+            student.setId(idSequence.getAndIncrement());
+        }
+        database.put(student.getId(), student);
+        return student;
+    }
+
+    @Override
+    public Optional<Student> findById(Long id) {
+        return Optional.ofNullable(database.get(id));
+    }
+
+    @Override
+    public List<Student> findAll() {
+        return new ArrayList<>(database.values());
+    }
+
+    @Override
+    public Student update(Student student) {
+        database.put(student.getId(), student);
+        return student;
+    }
+
+    @Override
+    public void deleteById(Long id) {
+        database.remove(id);
+    }
+
+    @Override
+    public boolean existsById(Long id) {
+        return database.containsKey(id);
+    }
+
+    @Override
+    public boolean existsByEmail(String email) {
+        return database.values().stream()
+                .anyMatch(student -> student.getEmail().equalsIgnoreCase(email));
+    }
+}
+=== FIN: C:\proyecto-integrador-cesde-3\src\main\java\ProyectoIntegradorCesde3\infrastructure\persistence\InMemoryStudentRepository.java ===
+
+
+=== INICIO: C:\proyecto-integrador-cesde-3\src\main\java\ProyectoIntegradorCesde3\presentation\Advice\GlobalExceptionHandler.java ===
+package proyectointegradorcesde3.presentation.Advice;
+
+import proyectointegradorcesde3.application.dto.response.ErrorResponse;
+import proyectointegradorcesde3.domain.exception.ResourceConflictException;
+import org.springframework.http.HttpStatus;
+import org.springframework.http.ResponseEntity;
+import org.springframework.web.bind.annotation.ExceptionHandler;
+import org.springframework.web.bind.annotation.RestControllerAdvice;
+
+import java.time.LocalDateTime;
+
+
+@RestControllerAdvice
+public class GlobalExceptionHandler {
+
+    @ExceptionHandler(ResourceNotFoundException.class)
+        public ResponseEntity<String> handleResourceNotFoundException(ResourceNotFoundException ex) {
+            return ResponseEntity.status(HttpStatus.NOT_FOUND)
+                    .body(ex.getMessage());
+        }
+
+        @ExceptionHandler(ResourceAlreadyExistsException.class)
+        public <ResourceAlreadyExistsException> ResponseEntity<String> handleResourceAlreadyExistsException(ResourceAlreadyExistsException ex) {
+            return ResponseEntity.status(HttpStatus.CONFLICT)
+                    .body(ex.getMessage());
+        }
+
+        @ExceptionHandler(ResourceConflictException.class)
+        public ResponseEntity<ErrorResponse> handleResourceConflictException(ResourceConflictException ex) {
+            return ResponseEntity.status(HttpStatus.CONFLICT)
+                    .body(new ErrorResponse(
+                            "CONFLICT",
+                            ex.getCause() != null ? ex.getCause().getMessage() : ex.getMessage(),
+                            LocalDateTime.now()
+                    ));
+        }
+    }
+}
+
+=== FIN: C:\proyecto-integrador-cesde-3\src\main\java\ProyectoIntegradorCesde3\presentation\Advice\GlobalExceptionHandler.java ===
+
+
+=== INICIO: C:\proyecto-integrador-cesde-3\src\main\java\ProyectoIntegradorCesde3\presentation\ConsoleController.java ===
+package proyectointegradorcesde3.presentation;
+
+public class ConsoleController {
+
+}
+=== FIN: C:\proyecto-integrador-cesde-3\src\main\java\ProyectoIntegradorCesde3\presentation\ConsoleController.java ===
+
+
+=== INICIO: C:\proyecto-integrador-cesde-3\src\main\java\ProyectoIntegradorCesde3\presentation\CourseController.java ===
+package proyectointegradorcesde3.presentation;
+
+import proyectointegradorcesde3.application.service.CourseService;
+import proyectointegradorcesde3.domain.exception.BusinessException;
+import proyectointegradorcesde3.domain.exception.CourseNotFoundException;
+import org.springframework.http.HttpStatus;
+import org.springframework.http.ResponseEntity;
+import org.springframework.web.ErrorResponse;
+import org.springframework.web.bind.annotation.*;
+
+@RestController
+@RequestMapping("/courses")
+public class CourseController {
+
+    private final CourseService courseService;
+
+    public CourseController(CourseService courseService) {
+        this.courseService = courseService;
+    }
+
+    @GetMapping
+    public ResponseEntity<Object> list() {
+        try {
+            Object CourseResponseDto = null;
+            var courses = courseService.getAllCourses().stream()
+                    .map(CourseResponseDto::from)
+                    .toList();
+            return ResponseEntity.ok(courses);
+        } catch (BusinessException e) {
+            return ResponseEntity.badRequest().body(ErrorResponse.of(e.getMessage()));
+        }
+    }
+
+    @PostMapping
+    public ResponseEntity<Object> create(@RequestBody CreateCourseDto createCourseDto) {
+        try {
+            var createdCourse = courseService.CreateCourse(createCourseDto);
+            return ResponseEntity.status(HttpStatus.CREATED).body(CourseResponseDto.from(createdCourse));
+        } catch (BusinessException e) {
+            return ResponseEntity.badRequest().body(ErrorResponse.of(e.getMessage()));
+        }
+    }
+    @DeleteMapping("/{courseId}")
+    public ResponseEntity<Object> delete(@PathVariable Long courseId) {
+        try {
+            courseService.deleteCourse(courseId);
+            return ResponseEntity.noContent().build();
+        } catch (CourseNotFoundException e) {
+            return ResponseEntity.status(HttpStatus.NOT_FOUND).body(ErrorResponse.of(e.getMessage()));
+        } catch (BusinessException e) {
+            return ResponseEntity.badRequest().body(ErrorResponse.of(e.getMessage()));
+        }
+    }
+}
+=== FIN: C:\proyecto-integrador-cesde-3\src\main\java\ProyectoIntegradorCesde3\presentation\CourseController.java ===
+
+
+=== INICIO: C:\proyecto-integrador-cesde-3\src\main\java\ProyectoIntegradorCesde3\presentation\EnrollmentController.java ===
+package proyectointegradorcesde3.presentation;
+
+import proyectointegradorcesde3.application.dto.EnrollmentDTO;
+
+import proyectointegradorcesde3.application.service.EnrollmentService;
+import proyectointegradorcesde3.domain.exception.BusinessException;
+import proyectointegradorcesde3.domain.exception.EnrollmentNotFoundException;
+import jakarta.validation.Valid;
+import org.springframework.http.HttpStatus;
+import org.springframework.http.ResponseEntity;
+import org.springframework.web.ErrorResponse;
+import org.springframework.web.bind.annotation.*;
+
+@RestController
+@RequestMapping("/enrollments")
+public class EnrollmentController {
+
+    private final EnrollmentService enrollmentService;
+
+    public EnrollmentController(EnrollmentService enrollmentService) {
+        this.enrollmentService = enrollmentService;
+    }
+
+    @GetMapping
+    public ResponseEntity<Object> list() {
+        try {
+            var enrollments = enrollmentService.getAllEnrollments().stream()
+                    .map(EnrollmentDTO::from)
+                    .toList();
+            return ResponseEntity.ok(enrollments);
+        } catch (BusinessException e) {
+            return ResponseEntity.badRequest().body(ErrorResponse.of(e.getMessage()));
+        }
+    }
+
+    @PostMapping
+    public ResponseEntity<Object> create(@Valid @RequestBody CreateEnrollmentDto createEnrollmentDto) {
+        try {
+            var createdEnrollment = enrollmentService.CreateEnrollment(createEnrollmentDto);
+            return ResponseEntity.status(HttpStatus.CREATED).body(EnrollmentDTO.from(createdEnrollment));
+        } catch (BusinessException e) {
+            return ResponseEntity.badRequest().body(ErrorResponse.of(e.getMessage()));
+        }
+    }
+
+    @DeleteMapping("/{enrollmentId}")
+    public ResponseEntity<Object> delete(@PathVariable Long enrollmentId) {
+        try {
+            enrollmentService.deleteEnrollment(enrollmentId);
+            return ResponseEntity.noContent().build();
+        } catch (EnrollmentNotFoundException e) {
+            return ResponseEntity.status(HttpStatus.NOT_FOUND).body(ErrorResponse.of(e.getMessage()));
+        } catch (BusinessException e) {
+            return ResponseEntity.badRequest().body(ErrorResponse.of(e.getMessage()));
+        }
+    }
+}
+=== FIN: C:\proyecto-integrador-cesde-3\src\main\java\ProyectoIntegradorCesde3\presentation\EnrollmentController.java ===
+
+
+=== INICIO: C:\proyecto-integrador-cesde-3\src\main\java\ProyectoIntegradorCesde3\presentation\MenuPrincipal.java ===
+package proyectointegradorcesde3.presentation;
+
+import proyectointegradorcesde3.Infrastructure.persistence.InMemoryCourseRepository;
+import proyectointegradorcesde3.Infrastructure.persistence.InMemoryStudentRepository;
+import proyectointegradorcesde3.application.dto.CourseDTO;
+import proyectointegradorcesde3.application.dto.CreateStudentDto;
+import proyectointegradorcesde3.application.service.CourseService;
+import proyectointegradorcesde3.application.service.StudentService;
+import proyectointegradorcesde3.application.service.impl.CourseServiceImpl;
+import proyectointegradorcesde3.application.service.impl.StudentServiceImpl;
+
+import java.time.LocalDate;
+import java.util.Scanner;
+
+public class MenuPrincipal {
+
+    private static final Scanner scanner = new Scanner(System.in);
+
+    private static final StudentService studentService = new StudentServiceImpl(new InMemoryStudentRepository());
+    private static final CourseService courseService = new CourseServiceImpl(new InMemoryCourseRepository());
+
+    public static void main(String[] args) {
+        int opcion;
+
+        do {
+            System.out.println("\n=== MENÚ PRINCIPAL ===");
+            System.out.println("1. Students");
+            System.out.println("2. Courses");
+            System.out.println("3. Enrollments");
+            System.out.println("0. Exit");
+            System.out.print("Seleccione una opción: ");
+
+            opcion = leerEntero();
+
+            switch (opcion) {
+                case 1:
+                    menuStudents();
+                    break;
+                case 2:
+                    menuCourses();
+                    break;
+                case 3:
+                    menuEnrollments();
+                    break;
+                case 0:
+                    System.out.println("\nSaliendo del programa...");
+                    break;
+                default:
+                    System.out.println("\nOpción no válida.");
+            }
+        } while (opcion != 0);
+
+        scanner.close();
+    }
+
+    private static void menuStudents() {
+        int opcion;
+        do {
+            System.out.println("\n--- GESTIÓN DE STUDENTS ---");
+            System.out.println("1. Agregar Estudiante");
+            System.out.println("2. Listar Estudiantes");
+            System.out.println("3. Eliminar Estudiante");
+            System.out.println("0. Volver al Menú Principal");
+            System.out.print("Seleccione una opción: ");
+
+            opcion = leerEntero();
+            scanner.nextLine();
+
+            switch (opcion) {
+                case 1:
+                    System.out.print("Nombre: ");
+                    String firstName = scanner.nextLine();
+                    System.out.print("Apellido: ");
+                    String lastName = scanner.nextLine();
+                    System.out.print("Email: ");
+                    String email = scanner.nextLine();
+
+                    CreateStudentDto newStudent = new CreateStudentDto(null, firstName, lastName, email, LocalDate.now());
+                    CreateStudentDto savedStudent = studentService.create(newStudent);
+                    System.out.println("✅ Estudiante creado con ID: " + savedStudent.getId());
+                    break;
+
+                case 2:
+                    System.out.println("\n--- LISTA DE ESTUDIANTES ---");
+                    studentService.findAll().forEach(s ->
+                            System.out.println("ID: " + s.getId() + " | " + s.getFirstName() + " " + s.getLastName() + " | Email: " + s.getEmail())
+                    );
+                    break;
+
+                case 3:
+                    System.out.print("Ingrese ID a eliminar: ");
+                    Long idDelete = (long) leerEntero();
+                    studentService.delete(idDelete);
+                    System.out.println("✅ Estudiante eliminado.");
+                    break;
+
+                case 0:
+                    System.out.println("\nRegresando...");
+                    break;
+                default:
+                    System.out.println("\nOpción no válida.");
+            }
+        } while (opcion != 0);
+    }
+
+    private static void menuCourses() {
+        int opcion;
+        do {
+            System.out.println("\n--- GESTIÓN DE COURSES ---");
+            System.out.println("1. Agregar Curso");
+            System.out.println("2. Listar Cursos");
+            System.out.println("3. Eliminar Curso");
+            System.out.println("0. Volver al Menú Principal");
+            System.out.print("Seleccione una opción: ");
+
+            opcion = leerEntero();
+            scanner.nextLine(); // Limpiar el buffer de texto
+
+            switch (opcion) {
+                case 1:
+                    System.out.print("Código del curso: ");
+                    String code = scanner.nextLine();
+                    System.out.print("Nombre del curso: ");
+                    String name = scanner.nextLine();
+                    System.out.print("Descripción: ");
+                    String desc = scanner.nextLine();
+                    System.out.print("Capacidad Máxima: ");
+                    int capacity = leerEntero();
+
+                    CourseDTO newCourse = new CourseDTO(null, code, name, desc, capacity);
+                    CourseDTO savedCourse = courseService.create(newCourse);
+                    System.out.println("✅ Curso creado con ID: " + savedCourse.getId());
+                    break;
+
+                case 2:
+                    System.out.println("\n--- LISTA DE CURSOS ---");
+                    courseService.findAll().forEach(c ->
+                            System.out.println("ID: " + c.getId() + " | Código: " + c.getCode() + " | Nombre: " + c.getName() + " | Capacidad: " + c.getMaxCapacity())
+                    );
+                    break;
+
+                case 3:
+                    System.out.print("Ingrese ID a eliminar: ");
+                    Long idDelete = (long) leerEntero();
+                    courseService.delete(idDelete);
+                    System.out.println("✅ Curso eliminado.");
+                    break;
+
+                case 0:
+                    System.out.println("\nRegresando...");
+                    break;
+                default:
+                    System.out.println("\nOpción no válida.");
+            }
+        } while (opcion != 0);
+    }
+
+    private static void menuEnrollments() {
+        int opcion;
+        do {
+            System.out.println("\n--- GESTIÓN DE ENROLLMENTS ---");
+            System.out.println("1. Inscribir Estudiante");
+            System.out.println("2. Listar Inscripciones");
+            System.out.println("3. Cancelar Inscripción");
+            System.out.println("0. Volver al Menú Principal");
+            System.out.print("Seleccione una opción: ");
+
+            opcion = leerEntero();
+
+            switch (opcion) {
+                case 1:
+                    System.out.println("\n[Enrollments] -> Creando inscripción...");
+                    break;
+                case 2:
+                    System.out.println("\n[Enrollments] -> Listando inscripciones...");
+                    break;
+                case 3:
+                    System.out.println("\n[Enrollments] -> Cancelando inscripción...");
+                    break;
+                case 0:
+                    System.out.println("\nRegresando...");
+                    break;
+                default:
+                    System.out.println("\nOpción no válida.");
+            }
+        } while (opcion != 0);
+    }
+
+    private static int leerEntero() {
+        while (!scanner.hasNextInt()) {
+            System.out.println("Entrada inválida. Ingrese un número.");
+            System.out.print("Intente de nuevo: ");
+            scanner.next();
+        }
+        return scanner.nextInt();
+    }
+}
+=== FIN: C:\proyecto-integrador-cesde-3\src\main\java\ProyectoIntegradorCesde3\presentation\MenuPrincipal.java ===
+
+
+=== INICIO: C:\proyecto-integrador-cesde-3\src\main\java\ProyectoIntegradorCesde3\presentation\StudentController.java ===
+package proyectointegradorcesde3.presentation;
+
+import proyectointegradorcesde3.application.dto.CreateStudentDto;
+import proyectointegradorcesde3.application.dto.response.StudentResponseDto;
+import proyectointegradorcesde3.application.service.StudentService;
+import proyectointegradorcesde3.domain.exception.BusinessException;
+import proyectointegradorcesde3.domain.exception.StudentNotFoundException;
+import jakarta.validation.Valid;
+import org.springframework.http.HttpStatus;
+import org.springframework.http.ResponseEntity;
+import org.springframework.web.ErrorResponse;
+import org.springframework.web.bind.annotation.*;
+
+@RestController
+@RequestMapping("/students")
+public class StudentController {
+
+    private final StudentService studentService;
+
+    public StudentController(StudentService studentService) {
+        this.studentService = studentService;
+    }
+
+    @GetMapping
+    public ResponseEntity<Object> list() {
+        try {
+            var students = studentService.getAllStudents().stream()
+                    .map(StudentResponseDto::from)
+                    .toList();
+            return ResponseEntity.ok(students);
+        } catch (BusinessException e) {
+            return ResponseEntity.badRequest().body(ErrorResponse.of(e.getMessage()));
+        }
+    }
+
+    @PostMapping
+    public ResponseEntity<Object> create(@Valid @RequestBody CreateStudentDto createStudentDto) {
+        try {
+            var createdStudent = studentService.Create(createStudentDto);
+            return ResponseEntity.status(HttpStatus.CREATED).body(StudentResponseDto.from(createdStudent));
+        } catch (BusinessException e) {
+            return ResponseEntity.badRequest().body(ErrorResponse.of(e.getMessage()));
+        }
+    }
+
+    @DeleteMapping("/{studentId}")
+    public ResponseEntity<Object> delete(@PathVariable Long studentId) {
+        try {
+            studentService.deleteStudent(studentId);
+            return ResponseEntity.noContent().build();
+        } catch (StudentNotFoundException e) {
+            return ResponseEntity.status(HttpStatus.NOT_FOUND).body(ErrorResponse.of(e.getMessage()));
+        } catch (BusinessException e) {
+            return ResponseEntity.badRequest().body(ErrorResponse.of(e.getMessage()));
+        }
+    }
+}
+=== FIN: C:\proyecto-integrador-cesde-3\src\main\java\ProyectoIntegradorCesde3\presentation\StudentController.java ===
+
+
+=== INICIO: C:\proyecto-integrador-cesde-3\src\main\java\ProyectoIntegradorCesde3\domain\repositories\CourseRepository.java ===
+package proyectointegradorcesde3.domain.repositories;
+
+import proyectointegradorcesde3.domain.model.Course;
+
+import java.util.List;
+import java.util.Optional;
+
+public interface CourseRepository {
+
+
+    Course save(Course course);
+    Optional<Course> findById(Long id);
+
+    List<Course> findAll();
+
+    Course update(Course course);
+
+    void deleteById(Long id);
+
+    boolean existsById(Long id);
+}
+=== FIN: C:\proyecto-integrador-cesde-3\src\main\java\ProyectoIntegradorCesde3\domain\repositories\CourseRepository.java ===
+
+
+=== INICIO: C:\proyecto-integrador-cesde-3\src\main\java\ProyectoIntegradorCesde3\domain\repositories\EnrollmentRepository.java ===
+package proyectointegradorcesde3.domain.repositories;
+
+import proyectointegradorcesde3.domain.model.Enrollment;
+
+import java.util.List;
+import java.util.Optional;
+
+public interface EnrollmentRepository {
+
+    Enrollment save(Enrollment enrollment);
+
+    Optional<Enrollment> findById(Long id);
+
+    List<Enrollment> findAll();
+
+    List<Enrollment> findByCourseId(Long courseId);
+
+    Enrollment update(Enrollment enrollment);
+
+    void deleteById(Long id);
+
+    boolean existsById(Long id);
+
+    boolean existsByStudentIdAndCourseId(Long studentId, Long courseId);
+
+    long countByCourseId(Long courseId);
+}
+=== FIN: C:\proyecto-integrador-cesde-3\src\main\java\ProyectoIntegradorCesde3\domain\repositories\EnrollmentRepository.java ===
+
+
+=== INICIO: C:\proyecto-integrador-cesde-3\src\main\java\ProyectoIntegradorCesde3\domain\repositories\StudentRepository.java ===
+package proyectointegradorcesde3.domain.repositories;
+
+import proyectointegradorcesde3.domain.model.Student;
+
+import java.util.List;
+import java.util.Optional;
+
+public interface StudentRepository {
+
+    Student save(Student student);
+
+    Optional<Student> findById(Long id);
+
+    List<Student> findAll();
+
+    Student update(Student student);
+
+    void deleteById(Long id);
+
+    boolean existsById(Long id);
+
+    boolean existsByEmail(String email);
+}
+=== FIN: C:\proyecto-integrador-cesde-3\src\main\java\ProyectoIntegradorCesde3\domain\repositories\StudentRepository.java ===
+
+
+=== INICIO: C:\proyecto-integrador-cesde-3\src\main\java\ProyectoIntegradorCesde3\domain\repositories\StudentRepositoryService.java ===
+package proyectointegradorcesde3.domain.repositories;
+
+import proyectointegradorcesde3.domain.model.Student;
+import org.jspecify.annotations.Nullable;
+import org.springframework.data.domain.Example;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
+import org.springframework.data.domain.Sort;
+import org.springframework.stereotype.Service;
+
+import java.util.List;
+import java.util.Optional;
+import java.util.function.Function;
+
+@Service
+
+public  class  StudentRepositoryService {
+    private final  StudentRepository studentRepository;
+    public StudentRepositoryService(StudentRepository studentRepository, StudentRepository studentRepository1){
+
+
+        this.studentRepository = studentRepository1;
+    }
+
+
+    public Student save(Student student) {
+        return null;
+    }
+
+
+    public Optional<Student> findById(Long id) {
+        return Optional.empty();
+    }
+
+
+    public List saveAll(Iterable entities) {
+        return List.of();
+    }
+
+
+    public Object save(Object entity) {
+        return null;
+    }
+
+
+    public Optional findById(Object o) {
+        return Optional.empty();
+    }
+
+
+    public boolean existsById(Object o) {
+        return false;
+    }
+
+
+    public List<Student> findAll() {
+        return List.of();
+    }
+
+
+    public List findAllById(Iterable iterable) {
+        return List.of();
+    }
+
+
+    public long count() {
+        return 0;
+    }
+
+
+    public void deleteById(Object o) {
+
+    }
+
+
+    public void delete(Object entity) {
+
+    }
+
+
+    public void deleteAllById(Iterable iterable) {
+
+    }
+
+
+    public void deleteAll(Iterable entities) {
+
+    }
+
+    public void deleteAll() {
+
+    }
+
+    public Student update(Student student) {
+        return null;
+    }
+
+
+    public void deleteById(Long id) {
+
+    }
+
+
+    public boolean existsById(Long id) {
+        return false;
+    }
+
+
+    public boolean existsByEmail(String email) {
+        return false;
+    }
+
+
+    public void flush() {
+
+    }
+
+
+
+
+
+    public void deleteAllByIdInBatch(Iterable iterable) {
+
+    }
+
+
+    public void deleteAllInBatch() {
+
+    }
+
+    public Student getOne(Object o) {
+        return null;
+    }
+
+
+    public Student getById(Object o) {
+        return null;
+    }
+
+
+    public Student getReferenceById(Object o) {
+        return null;
+    }
+
+
+    public List findAll(Example example, Sort sort) {
+        return List.of();
+    }
+
+
+    public List findAll(Example example) {
+        return List.of();
+    }
+
+
+    public void deleteAllInBatch(Iterable entities) {
+
+    }
+
+
+    public List saveAllAndFlush(Iterable entities) {
+        return List.of();
+    }
+
+
+    public Student saveAndFlush(Object entity) {
+        return null;
+    }
+
+    public List findAll(Sort sort) {
+        return List.of();
+    }
+
+
+    public Page findAll(Pageable pageable) {
+        return null;
+    }
+
+
+    public Optional findOne(Example example) {
+        return Optional.empty();
+    }
+
+
+    public Page findAll(Example example, Pageable pageable) {
+        return null;
+    }
+
+
+    public long count(Example example) {
+        return 0;
+    }
+
+
+    public boolean exists(Example example) {
+        return false;
+    }
+
+
+    public @Nullable Object findBy(Example example, Function queryFunction) {
+        return null;
+    }
+}
+=== FIN: C:\proyecto-integrador-cesde-3\src\main\java\ProyectoIntegradorCesde3\domain\repositories\StudentRepositoryService.java ===
+
+
+=== INICIO: C:\proyecto-integrador-cesde-3\src\main\java\ProyectoIntegradorCesde3\Validation\DomainValidator.java ===
+package proyectointegradorcesde3.Validation;
+
+public class DomainValidator {
+}
+=== FIN: C:\proyecto-integrador-cesde-3\src\main\java\ProyectoIntegradorCesde3\Validation\DomainValidator.java ===
+
+
